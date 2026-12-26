@@ -7,7 +7,9 @@ on:
     branches: [main]
   workflow_dispatch:
 
-# Cancel an older build of the same branch when a new push arrives
+permissions:
+  contents: read
+
 concurrency:
   group: build-${{ github.ref }}
   cancel-in-progress: true
@@ -21,9 +23,7 @@ jobs:
     name: Build Android (Quest)
     runs-on: ubuntu-latest
     timeout-minutes: 90
-
     steps:
-      # Unity + Android SDK/NDK images are huge, free up runner disk first
       - name: Free disk space
         uses: jlumbroso/free-disk-space@main
         with:
@@ -57,7 +57,7 @@ jobs:
           projectPath: ${{ env.PROJECT_PATH }}
           unityVersion: ${{ env.UNITY_VERSION }}
           targetPlatform: Android
-          androidExportType: androidPackage   # .apk, sideload to Quest
+          androidExportType: androidPackage
           androidTargetSdkVersion: AndroidApiLevel34
           buildName: RIPPED
           buildsPath: build
