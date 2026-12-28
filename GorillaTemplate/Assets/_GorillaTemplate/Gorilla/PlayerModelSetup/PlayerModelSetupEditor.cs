@@ -1,6 +1,5 @@
 ﻿#if UNITY_EDITOR
 using System.Linq;
-using Normal.GorillaTemplate.Infection;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -22,7 +21,7 @@ namespace Normal.GorillaTemplate {
         private SerializedObject _gorillaSkinSO;
         private SerializedProperty _skinRenderersProperty;
 
-        private const int __numSteps = 11;
+        private const int __numSteps = 10;
         private readonly bool[] _stepExpanded = new bool[__numSteps];
 
         private GameObject rootGameObject => ((PlayerModelSetup)target).gameObject;
@@ -85,7 +84,6 @@ namespace Normal.GorillaTemplate {
             StepSetupArmsIK(stepIndex++);
             StepSetupKeyboardInteractors(stepIndex++);
             StepSetupFingerAnimations(stepIndex++);
-            StepAdjustInfectionHitboxes(stepIndex++);
             StepAdjustNameTag(stepIndex++);
             StepAdjustSpeakerIcon(stepIndex++);
             StepDeleteOldPlayerModel(stepIndex++);
@@ -307,28 +305,6 @@ namespace Normal.GorillaTemplate {
                     }
                 } else {
                     EditorGUILayout.HelpBox("Double-check that the curve names inside the Animation Clips match the bones on the new player model.", MessageType.Info);
-                }
-            }
-
-            EditorGUILayout.Space();
-        }
-
-        private void StepAdjustInfectionHitboxes(int stepIndex) {
-            if (DrawStepFoldout("Adjust infection hitboxes", stepIndex) == false) {
-                return;
-            }
-
-            var hitboxes = rootGameObject.GetComponentsInChildren<InfectionHitbox>();
-            if (hitboxes.Length == 0) {
-                GUILayout.Label($"No hitboxes in this prefab.");
-                return;
-            }
-
-            GUILayout.Label($"Adjust the colliders on these hitboxes to match the player model:");
-
-            foreach (var hitbox in hitboxes) {
-                if (GUILayout.Button($"Inspect {hitbox.gameObject.name}")) {
-                    EditorGUIUtility.PingObject(hitbox);
                 }
             }
 
