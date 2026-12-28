@@ -1,5 +1,6 @@
 {
   "dependencies": {
+    "com.unity.cloud.gltfast": "6.12.1",
     "com.meta.xr.sdk.platform": "83.0.1",
     "com.normalvr.normcore": "3.2.2",
     "com.unity.ai.navigation": "2.0.10",
