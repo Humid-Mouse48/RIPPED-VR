@@ -19,6 +19,7 @@ public sealed class MiningShop : MonoBehaviour
     public void Initialize(GameObject template)
     {
         pickaxe = template;
+        ShowDisplayPickaxe();
         for (int i = 0; i < 12; i++)
         {
             float x = -1.35f + (i + .5f) * .225f;
@@ -54,6 +55,26 @@ public sealed class MiningShop : MonoBehaviour
         Destroy(tagObject.GetComponent<Collider>());
         tag = tagObject.transform;
         Refresh();
+    }
+
+    private void ShowDisplayPickaxe()
+    {
+        var display = new GameObject("Display Pickaxe");
+        display.transform.SetParent(transform,false);
+        display.transform.localPosition = new Vector3(-.2f,1.15f,0);
+        display.transform.localRotation = Quaternion.Euler(0,0,90);
+        foreach (var source in pickaxe.GetComponentsInChildren<MeshFilter>(true))
+        {
+            var renderer = source.GetComponent<MeshRenderer>();
+            if (renderer == null || source.sharedMesh == null) continue;
+            var part = new GameObject(source.name);
+            part.transform.SetParent(display.transform,false);
+            part.transform.localPosition = pickaxe.transform.InverseTransformPoint(source.transform.position);
+            part.transform.localRotation = Quaternion.Inverse(pickaxe.transform.rotation) * source.transform.rotation;
+            part.transform.localScale = Vector3.Scale(source.transform.lossyScale,new Vector3(1f / pickaxe.transform.lossyScale.x,1f / pickaxe.transform.lossyScale.y,1f / pickaxe.transform.lossyScale.z));
+            part.AddComponent<MeshFilter>().sharedMesh = source.sharedMesh;
+            part.AddComponent<MeshRenderer>().sharedMaterials = renderer.sharedMaterials;
+        }
     }
 
     private void Refresh()
