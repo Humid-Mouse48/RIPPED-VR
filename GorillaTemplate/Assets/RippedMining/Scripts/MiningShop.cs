@@ -52,6 +52,7 @@ public sealed class MiningShop : MonoBehaviour
 
     private void Update()
     {
+        Refresh();
         var cam = Camera.main;
         if (cam == null || pickaxe == null) return;
         var device = InputDevices.GetDeviceAtXRNode(XRNode.RightHand);
