@@ -15,12 +15,19 @@ public sealed class RippedMiningArea : MonoBehaviour
         if (f != null) f.SetValue(obj, value);
     }
 
-    private static void MakeGrabbable(GameObject obj, Rigidbody body)
+    private static void MakeGrabbable(GameObject obj, Rigidbody body, Vector3? anchorPosition = null)
     {
         obj.AddComponent<RealtimeView>();
         obj.AddComponent<RealtimeTransform>();
         var grab = obj.AddComponent<GrabbableObject>();
         typeof(GrabbableObject).GetField("_rigidbody", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).SetValue(grab, body);
+        if (anchorPosition.HasValue)
+        {
+            var anchor = new GameObject("Grab Anchor").transform;
+            anchor.SetParent(obj.transform, false);
+            anchor.localPosition = anchorPosition.Value;
+            typeof(GrabbableObject).GetField("_grabAnchor", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).SetValue(grab, anchor);
+        }
     }
 
     private GameObject Root(string name)
@@ -69,7 +76,7 @@ public sealed class RippedMiningArea : MonoBehaviour
         tip.localPosition = new Vector3(.23f,.37f,0);
         var pickBody = pick.AddComponent<Rigidbody>();
         pickBody.mass = .8f;
-        MakeGrabbable(pick, pickBody);
+        MakeGrabbable(pick, pickBody, new Vector3(0, -.2f, 0));
         var p = pick.AddComponent<Pickaxe>();
         Set(p, "hitPoints", new Transform[] { tip });
         Vector3[] positions = { new Vector3(-4,0,3.5f), new Vector3(-7,0,2), new Vector3(-8,0,-2), new Vector3(-6.5f,0,7) };
