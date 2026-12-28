@@ -93,7 +93,9 @@ public sealed class RippedMiningArea : MonoBehaviour
             Set(respawn, "rockPrefab", rock);
             Set(respawn, "currentRock", instance.GetComponent<MineableRock>());
         }
-        var tool = Instantiate(pick, transform.TransformPoint(new Vector3(0,1,3)), transform.rotation);
-        tool.SetActive(true);
+        var shop = new GameObject("Pickaxe Shop");
+        shop.transform.SetParent(transform, false);
+        shop.transform.localPosition = new Vector3(0,0,4);
+        shop.AddComponent<MiningShop>().Initialize(pick);
 
 }
