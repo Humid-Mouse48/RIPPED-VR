@@ -1,7 +1,8 @@
 using UnityEngine;
+using Normal.GorillaTemplate;
 
 [DefaultExecutionOrder(500)]
-public sealed class Pickaxe : Grabbable
+public sealed class Pickaxe : MonoBehaviour
 {
     [SerializeField] private Transform[] hitPoints = new Transform[0];
     [SerializeField] private float hitRadius = 0.05f;
@@ -13,9 +14,11 @@ public sealed class Pickaxe : Grabbable
     private AudioSource audioSource;
     private AudioClip clinkClip;
 
-    protected override void Awake()
+    private GrabbableObject grab;
+
+    private void Awake()
     {
-        base.Awake();
+        grab = GetComponent<GrabbableObject>();
         if (hitPoints == null || hitPoints.Length == 0)
         {
             hitPoints = new[] { transform };
@@ -28,20 +31,11 @@ public sealed class Pickaxe : Grabbable
         clinkClip = PhysicsCompat.CreateThud(900f, 0.12f, 0.35f);
     }
 
-    protected override void OnGrabbed(GrabHand hand)
-    {
-        hasLast = false;
-    }
-
-    protected override void OnReleased(GrabHand hand)
-    {
-        hasLast = false;
-    }
-
     private void LateUpdate()
     {
-        if (!IsHeld)
+        if (grab == null || grab.grabberHand == null)
         {
+            hasLast = false;
             return;
         }
 
@@ -77,10 +71,6 @@ public sealed class Pickaxe : Grabbable
         {
             audioSource.pitch = Random.Range(0.9f, 1.15f);
             audioSource.PlayOneShot(clinkClip, 0.8f);
-            if (Holder != null)
-            {
-                Holder.Pulse(1f, 0.12f);
-            }
         }
     }
 
