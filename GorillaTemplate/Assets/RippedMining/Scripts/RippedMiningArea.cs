@@ -99,3 +99,5 @@ public sealed class RippedMiningArea : MonoBehaviour
         shop.AddComponent<MiningShop>().Initialize(pick);
 
 }
+    }
+}
