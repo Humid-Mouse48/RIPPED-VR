@@ -95,6 +95,7 @@ public sealed class MiningShop : MonoBehaviour
         if (device.TryGetFeatureValue(CommonUsages.grip, out float analog)) grip = analog >= .6f;
         else device.TryGetFeatureValue(CommonUsages.gripButton,out grip);
         var cam = Camera.main;
+        if (cam == null) cam = FindFirstObjectByType<Camera>();
         if (cam == null) return false;
         var origin = cam.transform.parent;
         position = origin != null ? origin.TransformPoint(local) : local;
@@ -108,13 +109,13 @@ public sealed class MiningShop : MonoBehaviour
         bool rv = Hand(XRNode.RightHand,out Vector3 right,out bool rg);
         if (!pulling && Time.time >= nextPurchase)
         {
-            if (lv && lg && !wasLeft && Vector3.Distance(left,purchaseTag.position) < .32f)
+            if (lv && lg && Vector3.Distance(left,purchaseTag.position) < .32f)
             {
                 pulling = true;
                 leftHand = true;
                 pullStart = left;
             }
-            else if (rv && rg && !wasRight && Vector3.Distance(right,purchaseTag.position) < .32f)
+            else if (rv && rg && Vector3.Distance(right,purchaseTag.position) < .32f)
             {
                 pulling = true;
                 leftHand = false;
