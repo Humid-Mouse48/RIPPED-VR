@@ -1,5 +1,6 @@
 using UnityEngine;
-using UnityEngine.XR;
+using Normal.GorillaTemplate;
+using Normal.Realtime;
 
 public sealed class RippedMiningArea : MonoBehaviour
 {
@@ -12,6 +13,14 @@ public sealed class RippedMiningArea : MonoBehaviour
     {
         var f = obj.GetType().GetField(field, System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
         if (f != null) f.SetValue(obj, value);
+    }
+
+    private static void MakeGrabbable(GameObject obj, Rigidbody body)
+    {
+        obj.AddComponent<RealtimeView>();
+        obj.AddComponent<RealtimeTransform>();
+        var grab = obj.AddComponent<GrabbableObject>();
+        typeof(GrabbableObject).GetField("_rigidbody", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).SetValue(grab, body);
     }
 
     private GameObject Root(string name)
@@ -41,7 +50,9 @@ public sealed class RippedMiningArea : MonoBehaviour
         chunk = Root("Crystal Chunk");
         var crystal = Shape(chunk.transform, PrimitiveType.Cube, Vector3.zero, new Vector3(.12f,.24f,.12f), new Color(.25f,.8f,1f));
         crystal.transform.localRotation = Quaternion.Euler(15,25,35);
-        chunk.AddComponent<Rigidbody>().mass = .15f;
+        var chunkBody = chunk.AddComponent<Rigidbody>();
+        chunkBody.mass = .15f;
+        MakeGrabbable(chunk, chunkBody);
         chunk.AddComponent<CrystalChunk>();
         rock = Root("Mining Rock");
         var visual = Shape(rock.transform, PrimitiveType.Sphere, new Vector3(0,.4f,0), new Vector3(1.5f,1.1f,1.4f), new Color(.27f,.29f,.34f));
@@ -56,7 +67,9 @@ public sealed class RippedMiningArea : MonoBehaviour
         var tip = new GameObject("Hit Point").transform;
         tip.SetParent(pick.transform, false);
         tip.localPosition = new Vector3(.23f,.37f,0);
-        pick.AddComponent<Rigidbody>().mass = .8f;
+        var pickBody = pick.AddComponent<Rigidbody>();
+        pickBody.mass = .8f;
+        MakeGrabbable(pick, pickBody);
         var p = pick.AddComponent<Pickaxe>();
         Set(p, "hitPoints", new Transform[] { tip });
         Vector3[] positions = { new Vector3(-4,0,3.5f), new Vector3(-7,0,2), new Vector3(-8,0,-2), new Vector3(-6.5f,0,7) };
@@ -75,41 +88,5 @@ public sealed class RippedMiningArea : MonoBehaviour
         }
         var tool = Instantiate(pick, transform.TransformPoint(new Vector3(0,1,3)), transform.rotation);
         tool.SetActive(true);
-        if (Camera.main != null)
-        {
-            AddHand(XRNode.LeftHand);
-            AddHand(XRNode.RightHand);
-        }
-    }
 
-    private void AddHand(XRNode node)
-    {
-        var hand = new GameObject("Mining " + node);
-        var driver = hand.AddComponent<MiningHandPose>();
-        driver.Initialize(node, Camera.main.transform.parent);
-        hand.AddComponent<GrabHand>().Configure(node, hand.transform, null);
-        hand.transform.SetParent(transform, true);
-    }
-}
-
-public sealed class MiningHandPose : MonoBehaviour
-{
-    private XRNode node;
-    private Transform origin;
-
-    public void Initialize(XRNode hand, Transform trackingOrigin)
-    {
-        node = hand;
-        origin = trackingOrigin;
-    }
-
-    private void Update()
-    {
-        var device = InputDevices.GetDeviceAtXRNode(node);
-        if (!device.isValid) return;
-        if (device.TryGetFeatureValue(CommonUsages.devicePosition, out Vector3 pos))
-            transform.position = origin != null ? origin.TransformPoint(pos) : pos;
-        if (device.TryGetFeatureValue(CommonUsages.deviceRotation, out Quaternion rot))
-            transform.rotation = origin != null ? origin.rotation * rot : rot;
-    }
 }
