@@ -7,7 +7,11 @@ public sealed class MiningShop : MonoBehaviour
     private GameObject pickaxe;
     private TextMesh label;
     private float nextPurchase;
-    private bool pressed;
+    private Transform tag;
+    private bool pulling, leftHand, wasLeft, wasRight;
+    private Vector3 pullStart;
+    private string notice;
+    private float noticeUntil;
     private static readonly Color Wood = new Color(.48f,.27f,.12f);
     private static readonly Color LightWood = new Color(.85f,.58f,.32f);
     private static readonly Color DarkWood = new Color(.32f,.17f,.08f);
@@ -42,36 +46,90 @@ public sealed class MiningShop : MonoBehaviour
         label.characterSize = .07f;
         label.fontSize = 48;
         label.color = Color.white;
+        var tagObject = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        tagObject.name = "Pull Price Tag";
+        tagObject.transform.SetParent(transform,false);
+        tagObject.transform.localPosition = new Vector3(.65f,1.22f,-.53f);
+        tagObject.transform.localScale = new Vector3(.22f,.27f,.035f);
+        Destroy(tagObject.GetComponent<Collider>());
+        tag = tagObject.transform;
         Refresh();
     }
 
     private void Refresh()
     {
-        label.text = "PICKAXE - 25\nCoins: " + PlayerPrefs.GetInt("MiningCoins",100) + "\nPress A to buy";
+        label.text = "PICKAXE - 25\nCoins: " + PlayerPrefs.GetInt("MiningCoins",100) + "\n" + (Time.time < noticeUntil ? notice : "Grip and pull tag");
+    }
+
+    private bool Hand(XRNode node, out Vector3 position, out bool grip)
+    {
+        position = Vector3.zero;
+        grip = false;
+        var device = InputDevices.GetDeviceAtXRNode(node);
+        if (!device.isValid || !device.TryGetFeatureValue(CommonUsages.devicePosition,out Vector3 local)) return false;
+        device.TryGetFeatureValue(CommonUsages.gripButton,out grip);
+        var cam = Camera.main;
+        if (cam == null) return false;
+        var origin = cam.transform.parent;
+        position = origin != null ? origin.TransformPoint(local) : local;
+        return true;
     }
 
     private void Update()
     {
-        Refresh();
-        var cam = Camera.main;
-        if (cam == null || pickaxe == null) return;
-        var device = InputDevices.GetDeviceAtXRNode(XRNode.RightHand);
-        bool down = device.TryGetFeatureValue(CommonUsages.primaryButton,out bool value) && value;
-        if (down && !pressed && Time.time >= nextPurchase && Vector3.Distance(cam.transform.position,transform.position + Vector3.up) < 2.5f)
+        if (tag == null || pickaxe == null) return;
+        bool lv = Hand(XRNode.LeftHand,out Vector3 left,out bool lg);
+        bool rv = Hand(XRNode.RightHand,out Vector3 right,out bool rg);
+        if (!pulling && Time.time >= nextPurchase)
         {
-            int coins = PlayerPrefs.GetInt("MiningCoins",100);
-            if (coins >= Price)
+            if (lv && lg && !wasLeft && Vector3.Distance(left,tag.position) < .22f)
             {
-                PlayerPrefs.SetInt("MiningCoins",coins-Price);
-                PlayerPrefs.Save();
-                var tool = Instantiate(pickaxe,transform.TransformPoint(new Vector3(0,1.25f,-.6f)),transform.rotation);
-                tool.SetActive(true);
-                nextPurchase = Time.time + 1f;
-                Refresh();
+                pulling = true;
+                leftHand = true;
+                pullStart = left;
             }
-            else label.text = "Not enough coins\nNeed 25";
+            else if (rv && rg && !wasRight && Vector3.Distance(right,tag.position) < .22f)
+            {
+                pulling = true;
+                leftHand = false;
+                pullStart = right;
+            }
         }
-        pressed = down;
+        if (pulling)
+        {
+            bool valid = leftHand ? lv : rv;
+            bool held = leftHand ? lg : rg;
+            Vector3 hand = leftHand ? left : right;
+            if (!valid || !held)
+            {
+                pulling = false;
+                tag.localPosition = new Vector3(.65f,1.22f,-.53f);
+            }
+            else
+            {
+                tag.position = hand;
+                if (Vector3.Distance(hand,pullStart) >= .3f)
+                {
+                    int coins = PlayerPrefs.GetInt("MiningCoins",100);
+                    if (coins >= Price)
+                    {
+                        var tool = Instantiate(pickaxe,hand,Quaternion.identity);
+                        tool.SetActive(true);
+                        PlayerPrefs.SetInt("MiningCoins",coins-Price);
+                        PlayerPrefs.Save();
+                        notice = "Purchased!";
+                    }
+                    else notice = "Not enough coins";
+                    noticeUntil = Time.time + 2f;
+                    pulling = false;
+                    tag.localPosition = new Vector3(.65f,1.22f,-.53f);
+                    nextPurchase = Time.time + 1f;
+                }
+            }
+        }
+        wasLeft = lg;
+        wasRight = rg;
+        Refresh();
     }
 
     public static void Reward(int amount)
