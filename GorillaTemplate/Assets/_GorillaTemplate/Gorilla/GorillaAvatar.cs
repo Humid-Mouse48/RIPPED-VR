@@ -48,7 +48,13 @@ namespace Normal.GorillaTemplate {
         /// Hides the head from the camera. Useful for the local player.
         /// </summary>
         public void HideHeadMesh() {
-            _headMesh.layer = _localCullingLayerCached;
+            if (_headMesh == null || _localCullingLayerCached < 0) return;
+            if (_headMesh.name.ToLowerInvariant().Contains("head"))
+                _headMesh.layer = _localCullingLayerCached;
+            else
+                foreach (var renderer in _headMesh.GetComponentsInChildren<Renderer>(true))
+                    if (renderer.gameObject.name.ToLowerInvariant().Contains("head"))
+                        renderer.gameObject.layer = _localCullingLayerCached;
         }
     }
 }
