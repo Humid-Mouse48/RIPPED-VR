@@ -21,5 +21,6 @@ public static class MiningBootstrap
         if (Object.FindFirstObjectByType<RippedMiningArea>() != null) return;
         var root = new GameObject("RIPPED Mining Area");
         root.AddComponent<RippedMiningArea>();
+        root.AddComponent<GameModeSelector>();
     }
 }
