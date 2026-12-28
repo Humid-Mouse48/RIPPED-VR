@@ -7,7 +7,7 @@ public sealed class MiningShop : MonoBehaviour
     private GameObject pickaxe;
     private TextMesh label;
     private float nextPurchase;
-    private Transform tag;
+    private Transform purchaseTag;
     private bool pulling, leftHand, wasLeft, wasRight;
     private Vector3 pullStart;
     private string notice;
@@ -19,7 +19,10 @@ public sealed class MiningShop : MonoBehaviour
     public void Initialize(GameObject template)
     {
         pickaxe = template;
+        var shopModel = RippedMiningArea.Model(transform, "shop", new Vector3(0,1.5f,0), new Vector3(2.8f,3f,1.2f));
         ShowDisplayPickaxe();
+        if (shopModel == null)
+        {
         for (int i = 0; i < 12; i++)
         {
             float x = -1.35f + (i + .5f) * .225f;
@@ -37,6 +40,7 @@ public sealed class MiningShop : MonoBehaviour
         Box(new Vector3(0,.48f,0),new Vector3(2.1f,.96f,.78f),Wood);
         Box(new Vector3(0,1,0),new Vector3(2.35f,.12f,.94f),LightWood);
         Box(new Vector3(0,.48f,-.405f),new Vector3(1.9f,.64f,.05f),DarkWood);
+        }
         var sign = new GameObject("Shop Sign");
         sign.transform.SetParent(transform,false);
         sign.transform.localPosition = new Vector3(0,.68f,-.45f);
@@ -53,7 +57,7 @@ public sealed class MiningShop : MonoBehaviour
         tagObject.transform.localPosition = new Vector3(.65f,1.22f,-.53f);
         tagObject.transform.localScale = new Vector3(.22f,.27f,.035f);
         Destroy(tagObject.GetComponent<Collider>());
-        tag = tagObject.transform;
+        purchaseTag = tagObject.transform;
         Refresh();
     }
 
@@ -79,7 +83,7 @@ public sealed class MiningShop : MonoBehaviour
 
     private void Refresh()
     {
-        label.text = "PICKAXE - 25\nCoins: " + PlayerPrefs.GetInt("MiningCoins",100) + "\n" + (Time.time < noticeUntil ? notice : "Grip and pull tag");
+        label.text = "PICKAXE - 25\nCoins: " + PlayerPrefs.GetInt("MiningCoins",100) + "\n" + (Time.time < noticeUntil ? notice : "Grip and pull purchaseTag");
     }
 
     private bool Hand(XRNode node, out Vector3 position, out bool grip)
@@ -88,7 +92,8 @@ public sealed class MiningShop : MonoBehaviour
         grip = false;
         var device = InputDevices.GetDeviceAtXRNode(node);
         if (!device.isValid || !device.TryGetFeatureValue(CommonUsages.devicePosition,out Vector3 local)) return false;
-        device.TryGetFeatureValue(CommonUsages.gripButton,out grip);
+        if (device.TryGetFeatureValue(CommonUsages.grip, out float analog)) grip = analog >= .6f;
+        else device.TryGetFeatureValue(CommonUsages.gripButton,out grip);
         var cam = Camera.main;
         if (cam == null) return false;
         var origin = cam.transform.parent;
@@ -98,18 +103,18 @@ public sealed class MiningShop : MonoBehaviour
 
     private void Update()
     {
-        if (tag == null || pickaxe == null) return;
+        if (purchaseTag == null || pickaxe == null) return;
         bool lv = Hand(XRNode.LeftHand,out Vector3 left,out bool lg);
         bool rv = Hand(XRNode.RightHand,out Vector3 right,out bool rg);
         if (!pulling && Time.time >= nextPurchase)
         {
-            if (lv && lg && !wasLeft && Vector3.Distance(left,tag.position) < .22f)
+            if (lv && lg && !wasLeft && Vector3.Distance(left,purchaseTag.position) < .32f)
             {
                 pulling = true;
                 leftHand = true;
                 pullStart = left;
             }
-            else if (rv && rg && !wasRight && Vector3.Distance(right,tag.position) < .22f)
+            else if (rv && rg && !wasRight && Vector3.Distance(right,purchaseTag.position) < .32f)
             {
                 pulling = true;
                 leftHand = false;
@@ -124,11 +129,11 @@ public sealed class MiningShop : MonoBehaviour
             if (!valid || !held)
             {
                 pulling = false;
-                tag.localPosition = new Vector3(.65f,1.22f,-.53f);
+                purchaseTag.localPosition = new Vector3(.65f,1.22f,-.53f);
             }
             else
             {
-                tag.position = hand;
+                purchaseTag.position = hand;
                 if (Vector3.Distance(hand,pullStart) >= .3f)
                 {
                     int coins = PlayerPrefs.GetInt("MiningCoins",100);
@@ -143,7 +148,7 @@ public sealed class MiningShop : MonoBehaviour
                     else notice = "Not enough coins";
                     noticeUntil = Time.time + 2f;
                     pulling = false;
-                    tag.localPosition = new Vector3(.65f,1.22f,-.53f);
+                    purchaseTag.localPosition = new Vector3(.65f,1.22f,-.53f);
                     nextPurchase = Time.time + 1f;
                 }
             }
