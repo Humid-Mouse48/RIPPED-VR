@@ -551,8 +551,6 @@ GameObject:
   - component: {fileID: 5617330813321542188}
   - component: {fileID: 2121941824592611932}
   - component: {fileID: 1868401425240756513}
-  - component: {fileID: 9138902169932451328}
-  - component: {fileID: 6450564752328040356}
   - component: {fileID: 4111298426658386971}
   - component: {fileID: 2434470599676801062}
   - component: {fileID: 6967101539809747549}
@@ -783,37 +781,6 @@ MonoBehaviour:
   - {fileID: 4797271483218255608}
   - {fileID: 6620887093114275444}
   - {fileID: 4066558818885545058}
---- !u!114 &9138902169932451328
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 430285557273465589}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d24ae3edb89a4ed5ba365008bf5bfa68, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  _infectedSkin:
-    MainTexture: {fileID: 2800000, guid: 9fff365036615b942b5f38c2ceb60259, type: 3}
-    Color: {r: 1, g: 1, b: 1, a: 1}
-  _skin: {fileID: 1868401425240756513}
---- !u!114 &6450564752328040356
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 430285557273465589}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 723e068adb43486281e1c1f19764fa1c, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  _hitboxes:
-  - {fileID: 3556204868296739438}
-  - {fileID: 1437827913141853888}
 --- !u!114 &4111298426658386971
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1455,7 +1422,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1666417432213492961}
-  - component: {fileID: 1437827913141853888}
   - component: {fileID: 2954050987176735826}
   m_Layer: 13
   m_Name: Infection Hitbox Body
@@ -1479,19 +1445,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 430285557273465591}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1437827913141853888
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1732249624122310065}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e03d6fa73254489faac585f274675d91, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  _infectionPlayerSync: {fileID: 0}
 --- !u!136 &2954050987176735826
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -2388,7 +2341,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 5245217267405418872}
-  - component: {fileID: 3556204868296739438}
   - component: {fileID: 7892845412305191917}
   m_Layer: 13
   m_Name: Infection Hitbox Head
@@ -2412,19 +2364,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 430285557273465591}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &3556204868296739438
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8315721453802182359}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e03d6fa73254489faac585f274675d91, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  _infectionPlayerSync: {fileID: 0}
 --- !u!136 &7892845412305191917
 CapsuleCollider:
   m_ObjectHideFlags: 0
