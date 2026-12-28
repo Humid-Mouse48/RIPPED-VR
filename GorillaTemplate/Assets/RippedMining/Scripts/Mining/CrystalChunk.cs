@@ -1,21 +1,23 @@
 using System.Collections;
 using UnityEngine;
+using Normal.GorillaTemplate;
 
-public sealed class CrystalChunk : Grabbable
+public sealed class CrystalChunk : MonoBehaviour
 {
     [SerializeField] private float idleLifetimeSeconds = 180f;
 
     private float idleTimer;
 
-    protected override void Awake()
+    private GrabbableObject grab;
+    private void Awake()
     {
-        base.Awake();
+        grab = GetComponent<GrabbableObject>();
         idleTimer = idleLifetimeSeconds;
     }
 
     private void Update()
     {
-        if (idleLifetimeSeconds <= 0f || IsHeld)
+        if (idleLifetimeSeconds <= 0f || (grab != null && grab.grabberHand != null))
         {
             idleTimer = idleLifetimeSeconds;
             return;
@@ -35,7 +37,7 @@ public sealed class CrystalChunk : Grabbable
         float t = 0f;
         while (t < 1f)
         {
-            if (IsHeld)
+            if ((grab != null && grab.grabberHand != null))
             {
                 transform.localScale = start;
                 idleLifetimeSeconds = 180f;
