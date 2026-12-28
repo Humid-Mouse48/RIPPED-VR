@@ -87,6 +87,7 @@ public sealed class MineableRock : MonoBehaviour
     private void Break(Vector3 point)
     {
         broken = true;
+        MiningShop.Reward(10);
         StopAllCoroutines();
         if (chunkPrefab != null)
         {
