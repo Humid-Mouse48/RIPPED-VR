@@ -49,28 +49,73 @@ public sealed class RippedMiningArea : MonoBehaviour
         return go;
     }
 
+    public static GameObject Model(Transform parent, string name, Vector3 center, Vector3 size)
+    {
+        var prefab = Resources.Load<GameObject>("RippedModels/" + name);
+        if (prefab == null) return null;
+        var wrapper = new GameObject(name + " Model");
+        wrapper.transform.SetParent(parent, false);
+        var instance = Instantiate(prefab, wrapper.transform, false);
+        var renderers = instance.GetComponentsInChildren<Renderer>();
+        if (renderers.Length == 0) { Destroy(wrapper); return null; }
+        Bounds bounds = renderers[0].bounds;
+        foreach (var r in renderers) bounds.Encapsulate(r.bounds);
+        Vector3 localCenter = wrapper.transform.InverseTransformPoint(bounds.center);
+        Vector3 ext = bounds.size;
+        float scale = Mathf.Min(size.x / Mathf.Max(ext.x, .001f), size.y / Mathf.Max(ext.y, .001f), size.z / Mathf.Max(ext.z, .001f));
+        wrapper.transform.localScale = Vector3.one * scale;
+        wrapper.transform.localPosition = center - localCenter * scale;
+        return wrapper;
+    }
+
     private void Start()
     {
         templates = new GameObject("Mining Templates").transform;
         templates.SetParent(transform, false);
         templates.gameObject.SetActive(false);
         chunk = Root("Crystal Chunk");
-        var crystal = Shape(chunk.transform, PrimitiveType.Cube, Vector3.zero, new Vector3(.12f,.24f,.12f), new Color(.25f,.8f,1f));
-        crystal.transform.localRotation = Quaternion.Euler(15,25,35);
+        var crystal = Model(chunk.transform, "crystal", Vector3.zero, new Vector3(.16f,.25f,.16f));
+        if (crystal == null)
+        {
+            crystal = Shape(chunk.transform, PrimitiveType.Cube, Vector3.zero, new Vector3(.12f,.24f,.12f), new Color(.25f,.8f,1f));
+            crystal.transform.localRotation = Quaternion.Euler(15,25,35);
+        }
+        else
+        {
+            var collider = chunk.AddComponent<BoxCollider>();
+            collider.size = new Vector3(.14f,.22f,.14f);
+        }
         var chunkBody = chunk.AddComponent<Rigidbody>();
         chunkBody.mass = .15f;
         MakeGrabbable(chunk, chunkBody);
         chunk.AddComponent<CrystalChunk>();
         rock = Root("Mining Rock");
-        var visual = Shape(rock.transform, PrimitiveType.Sphere, new Vector3(0,.4f,0), new Vector3(1.5f,1.1f,1.4f), new Color(.27f,.29f,.34f));
+        var visual = Model(rock.transform, "rock", new Vector3(0,.4f,0), new Vector3(1.5f,1.1f,1.4f));
+        if (visual == null)
+            visual = Shape(rock.transform, PrimitiveType.Sphere, new Vector3(0,.4f,0), new Vector3(1.5f,1.1f,1.4f), new Color(.27f,.29f,.34f));
+        else
+        {
+            var collider = rock.AddComponent<SphereCollider>();
+            collider.center = new Vector3(0,.4f,0);
+            collider.radius = .65f;
+        }
         var mine = rock.AddComponent<MineableRock>();
         Set(mine, "visualRoot", visual.transform);
         Set(mine, "sizeMultiplier", 1f);
         Set(mine, "chunkSizeMultiplier", 1f);
         Set(mine, "chunkPrefab", chunk);
         pick = Root("Pickaxe");
-        Shape(pick.transform, PrimitiveType.Cylinder, Vector3.zero, new Vector3(.055f,.42f,.055f), new Color(.42f,.24f,.1f));
-        Shape(pick.transform, PrimitiveType.Cube, new Vector3(0,.37f,0), new Vector3(.48f,.1f,.12f), new Color(.5f,.57f,.65f));
+        var pickModel = Model(pick.transform, "pickaxe", Vector3.zero, new Vector3(.65f,.9f,.3f));
+        if (pickModel == null)
+        {
+            Shape(pick.transform, PrimitiveType.Cylinder, Vector3.zero, new Vector3(.055f,.42f,.055f), new Color(.42f,.24f,.1f));
+            Shape(pick.transform, PrimitiveType.Cube, new Vector3(0,.37f,0), new Vector3(.48f,.1f,.12f), new Color(.5f,.57f,.65f));
+        }
+        else
+        {
+            var collider = pick.AddComponent<BoxCollider>();
+            collider.size = new Vector3(.55f,.85f,.12f);
+        }
         var tip = new GameObject("Hit Point").transform;
         tip.SetParent(pick.transform, false);
         tip.localPosition = new Vector3(.23f,.37f,0);
@@ -97,6 +142,5 @@ public sealed class RippedMiningArea : MonoBehaviour
         shop.transform.SetParent(transform, false);
         shop.transform.localPosition = new Vector3(0,0,4);
         shop.AddComponent<MiningShop>().Initialize(pick);
-
-}
+    }
 }
